@@ -7,7 +7,6 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence } from 'motion/react';
-import { Helmet } from 'react-helmet-async';
 import { Upload, Heart, Baby, RefreshCw, AlertCircle, Camera, Sparkles, Zap, Download, Share2, Facebook, Twitter, Instagram, MessageCircle, Languages, ChevronDown, User, Users } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -200,6 +199,42 @@ export default function App() {
     url.searchParams.set('lang', lang);
     window.history.replaceState({}, '', url.toString());
   }, [lang]);
+
+  // Update document head (replaces react-helmet-async)
+  useEffect(() => {
+    const title = lang === 'en'
+      ? 'MyBabyLove - Reveal Your Future Child & Celebrate Family Love'
+      : 'MyBabyLove - Revela tu Futuro Hijo y Celebra el Amor Familiar';
+    document.title = title;
+    document.documentElement.lang = lang;
+
+    const setMeta = (attr: string, key: string, value: string) => {
+      let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
+      if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+      el.setAttribute('content', value);
+    };
+    const setLink = (rel: string, hreflang: string, href: string) => {
+      let el = document.querySelector(`link[rel="${rel}"][hreflang="${hreflang}"]`) as HTMLLinkElement | null;
+      if (!el) { el = document.createElement('link'); el.setAttribute('rel', rel); el.setAttribute('hreflang', hreflang); document.head.appendChild(el); }
+      el.setAttribute('href', href);
+    };
+
+    const origin = window.location.origin;
+    setMeta('name', 'description', t.heroSubtitle);
+    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:url', origin);
+    setMeta('property', 'og:title', lang === 'en' ? 'MyBabyLove - Reveal Your Future Child' : 'MyBabyLove - Revela tu Futuro Hijo');
+    setMeta('property', 'og:description', t.heroSubtitle);
+    setMeta('property', 'og:image', `${origin}/og-image.png`);
+    setMeta('property', 'twitter:card', 'summary_large_image');
+    setMeta('property', 'twitter:url', origin);
+    setMeta('property', 'twitter:title', lang === 'en' ? 'MyBabyLove - Reveal Your Future Child' : 'MyBabyLove - Revela tu Futuro Hijo');
+    setMeta('property', 'twitter:description', t.heroSubtitle);
+    setMeta('property', 'twitter:image', `${origin}/og-image.png`);
+    setLink('alternate', 'en', `${origin}/?lang=en`);
+    setLink('alternate', 'es', `${origin}/?lang=es`);
+    setLink('alternate', 'x-default', `${origin}/`);
+  }, [lang, t.heroSubtitle]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
@@ -436,31 +471,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#fffafb] text-slate-800 font-sans selection:bg-pink-200 overflow-x-hidden">
-      <Helmet>
-        <html lang={lang} />
-        <title>{lang === 'en' ? 'MyBabyLove - Reveal Your Future Child & Celebrate Family Love' : 'MyBabyLove - Revela tu Futuro Hijo y Celebra el Amor Familiar'}</title>
-        <meta name="description" content={t.heroSubtitle} />
-        
-        {/* Open Graph / Facebook */}
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={window.location.origin} />
-        <meta property="og:title" content={lang === 'en' ? 'MyBabyLove - Reveal Your Future Child' : 'MyBabyLove - Revela tu Futuro Hijo'} />
-        <meta property="og:description" content={t.heroSubtitle} />
-        <meta property="og:image" content={`${window.location.origin}/og-image.png`} />
 
-        {/* Twitter */}
-        <meta property="twitter:card" content="summary_large_image" />
-        <meta property="twitter:url" content={window.location.origin} />
-        <meta property="twitter:title" content={lang === 'en' ? 'MyBabyLove - Reveal Your Future Child' : 'MyBabyLove - Revela tu Futuro Hijo'} />
-        <meta property="twitter:description" content={t.heroSubtitle} />
-        <meta property="twitter:image" content={`${window.location.origin}/og-image.png`} />
-
-        {/* SEO Multi-language / Hreflang */}
-        <link rel="alternate" href={`${window.location.origin}/?lang=en`} hreflang="en" />
-        <link rel="alternate" href={`${window.location.origin}/?lang=es`} hreflang="es" />
-        <link rel="alternate" href={`${window.location.origin}/`} hreflang="x-default" />
-        <link rel="canonical" href={`${window.location.origin}/?lang=${lang}`} />
-      </Helmet>
 
       {/* Ad Modal Overlay */}
       <AnimatePresence>
